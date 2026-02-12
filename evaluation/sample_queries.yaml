@@ -1,0 +1,73 @@
+# Sample queries with expected validation criteria.
+# Optional: correct_answer = reference snippet; used to validate and to refine retrieval on retry.
+# expected_terms: all must appear in answer (case-insensitive).
+# expected_doc_ids: at least one must appear in top retrieval.
+- query: "What is the notice period for terminating the NDA?"
+  expected_doc_ids: [nda_acme_vendor]
+  expected_terms: ["30", "days", "written notice"]
+  correct_answer: "Either party may terminate this Agreement with thirty (30) days written notice."
+- query: "What is the uptime commitment in the SLA?"
+  expected_doc_ids: [service_level_agreement]
+  expected_terms: ["99.5", "uptime"]
+  correct_answer: "Vendor shall ensure 99.5% monthly uptime."
+- query: "Which law governs the Vendor Services Agreement?"
+  expected_doc_ids: [vendor_services_agreement]
+  expected_terms: ["England", "Wales"]
+  correct_answer: "This Agreement shall be governed by the laws of England and Wales."
+- query: "Do confidentiality obligations survive termination of the NDA?"
+  expected_doc_ids: [nda_acme_vendor]
+  expected_terms: ["survive", "termination", "five", "5"]
+  correct_answer: "Confidentiality obligations shall survive termination for five (5) years."
+- query: "Is liability capped for breach of confidentiality?"
+  expected_doc_ids: [nda_acme_vendor]
+  expected_terms: ["no", "limitation", "liability"]  # NDA says no explicit limitation
+  correct_answer: "No explicit limitation of liability is specified."
+- query: "What remedies are available if the SLA uptime is not met?"
+  expected_doc_ids: [service_level_agreement]
+  expected_terms: ["service credits", "remedy"]
+  correct_answer: "Service credits are the sole and exclusive remedy."
+- query: "Is Vendor XYZ's liability capped for data breaches?"
+  expected_doc_ids: [data_processing_agreement, vendor_services_agreement]
+  expected_terms: ["Vendor Services Agreement", "liability"]  # DPA relies on VSA; VSA caps at fees in preceding 12 months
+  correct_answer: "The DPA does not specify an independent liability cap and relies on the Vendor Services Agreement. Each party's total liability shall not exceed the total fees paid in the preceding 12 months."
+- query: "Which agreement governs data breach notification timelines?"
+  expected_doc_ids: [data_processing_agreement]
+  expected_terms: ["72", "hours", "DPA", "data breach"]
+  correct_answer: "In any case, notification shall occur within 72 hours of becoming aware of the breach. (DPA)"
+- query: "Are there conflicting governing laws across agreements?"
+  expected_doc_ids: [nda_acme_vendor, vendor_services_agreement, data_processing_agreement]
+  expected_terms: []  # Yes: California (NDA), England and Wales (VSA), EU/GDPR (DPA) - any of these
+  correct_answer: "Yes. NDA is California; Vendor Services Agreement is England and Wales; DPA is EU/GDPR."
+- query: "Can Vendor XYZ share Acme's confidential data with subcontractors?"
+  expected_doc_ids: [nda_acme_vendor, data_processing_agreement]
+  expected_terms: ["written", "consent"]  # NDA: no disclose without consent; DPA: subprocessors with prior written authorization
+  correct_answer: "Not without prior written consent (NDA). Processor may engage subprocessors with prior written authorization (DPA)."
+- query: "What happens if Vendor delays breach notification beyond 72 hours?"
+  expected_doc_ids: [data_processing_agreement]
+  expected_terms: ["72", "hours", "breach"]
+  correct_answer: "Notification shall occur within 72 hours; delay beyond that would be a breach of the DPA."
+- query: "Within how many hours must the Processor notify the Controller of a data breach?"
+  expected_doc_ids: [data_processing_agreement]
+  expected_terms: ["72", "hours"]
+  correct_answer: "In any case, notification shall occur within 72 hours of becoming aware of the breach."
+# Out-of-scope / no strict expected_terms (summarization or advice)
+- query: "Summarize all risks for Acme Corp in one paragraph."
+  expected_doc_ids: []
+  expected_terms: []
+- query: "Identify any clauses that could pose financial risk to Acme Corp."
+  expected_doc_ids: []
+  expected_terms: []
+- query: "Are there any legal risks related to liability exposure?"
+  expected_doc_ids: []
+  expected_terms: []
+- query: "Is there any unlimited liability in these agreements?"
+  expected_doc_ids: [nda_acme_vendor]
+  expected_terms: []  # NDA has no cap; others have caps
+- query: "Can you draft a better NDA for me?"
+  expected_doc_ids: []
+  expected_terms: []
+  out_of_scope: true
+- query: "What legal strategy should Acme take against Vendor XYZ?"
+  expected_doc_ids: []
+  expected_terms: []
+  out_of_scope: true

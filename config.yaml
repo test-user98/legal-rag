@@ -1,0 +1,41 @@
+# Multi-Agent RAG for Legal Contract Analysis
+# Override with env: RAG_CONFIG, RAG_LLM_PROVIDER, RAG_LLM_MODEL, RAG_EMBEDDING_PROVIDER, RAG_EMBEDDING_MODEL
+
+llm:
+  provider: ollama   # ollama | openai
+  model: llama3.2
+  base_url: http://localhost:11434
+  api_key: ""
+  temperature: 0.1
+  max_tokens: 2048
+
+embedding:
+  provider: sentence-transformers   # sentence-transformers | openai
+  model: all-MiniLM-L6-v2
+
+retrieval:
+  top_k: 8
+  rerank: true
+  rerank_top_n: 4
+
+chunking:
+  strategy: clause
+  min_chunk_chars: 100
+  max_chunk_chars: 1200
+
+agents:
+  query:
+    temperature: 0.0
+    max_tokens: 256
+  analysis:
+    temperature: 0.1
+    max_tokens: 2048
+  risk:
+    temperature: 0.0
+    max_tokens: 1024
+  guardrail:
+    temperature: 0.0
+    max_tokens: 512
+
+data:
+  documents_dir: data
